@@ -6,7 +6,6 @@ from PyQt5.QtWidgets import (
 )
 from geometry import Point
 import tkinter as tk
-import easygui
 import sys 
 from PyQt5.QtWidgets import QGraphicsView, QMainWindow
 
