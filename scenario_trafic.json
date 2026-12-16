@@ -1,0 +1,285 @@
+{
+  "secteur": "SECTEUR_1",
+  "nombre_vols": 10,
+  "plafonds_fl": [
+    290,
+    410
+  ],
+  "plans_de_vol": [
+    {
+      "callsign": "DLH578",
+      "type_avion": "B737",
+      "heure_entree_s": 948,
+      "vitesse_kt": 450,
+      "cap_global_deg": 319.1,
+      "balise_entree": "M3",
+      "balise_sortie": "M2",
+      "route": [
+        {
+          "balise": "M3",
+          "fl": 320,
+          "cap": 314.2
+        },
+        {
+          "balise": "YANKE67",
+          "fl": 320,
+          "cap": 333.2
+        },
+        {
+          "balise": "M2",
+          "fl": 320,
+          "cap": 333.2
+        }
+      ]
+    },
+    {
+      "callsign": "RYR1625",
+      "type_avion": "B777",
+      "heure_entree_s": 711,
+      "vitesse_kt": 483,
+      "cap_global_deg": 295.5,
+      "balise_entree": "WISHK",
+      "balise_sortie": "M2",
+      "route": [
+        {
+          "balise": "WISHK",
+          "fl": 360,
+          "cap": 272.5
+        },
+        {
+          "balise": "YANKE67",
+          "fl": 360,
+          "cap": 333.2
+        },
+        {
+          "balise": "M2",
+          "fl": 360,
+          "cap": 333.2
+        }
+      ]
+    },
+    {
+      "callsign": "EZY8527",
+      "type_avion": "A380",
+      "heure_entree_s": 908,
+      "vitesse_kt": 482,
+      "cap_global_deg": 290.3,
+      "balise_entree": "M3",
+      "balise_sortie": "WISHK3",
+      "route": [
+        {
+          "balise": "M3",
+          "fl": 380,
+          "cap": 291.3
+        },
+        {
+          "balise": "VRTLS20",
+          "fl": 380,
+          "cap": 284.1
+        },
+        {
+          "balise": "YANKE",
+          "fl": 380,
+          "cap": 303.7
+        },
+        {
+          "balise": "WISHK3",
+          "fl": 380,
+          "cap": 303.7
+        }
+      ]
+    },
+    {
+      "callsign": "BAW3973",
+      "type_avion": "B777",
+      "heure_entree_s": 48,
+      "vitesse_kt": 485,
+      "cap_global_deg": 295.5,
+      "balise_entree": "WISHK",
+      "balise_sortie": "M2",
+      "route": [
+        {
+          "balise": "WISHK",
+          "fl": 380,
+          "cap": 272.5
+        },
+        {
+          "balise": "YANKE67",
+          "fl": 380,
+          "cap": 333.2
+        },
+        {
+          "balise": "M2",
+          "fl": 380,
+          "cap": 333.2
+        }
+      ]
+    },
+    {
+      "callsign": "AFR6808",
+      "type_avion": "B737",
+      "heure_entree_s": 135,
+      "vitesse_kt": 450,
+      "cap_global_deg": 110.3,
+      "balise_entree": "WISHK3",
+      "balise_sortie": "M3",
+      "route": [
+        {
+          "balise": "WISHK3",
+          "fl": 310,
+          "cap": 109.9
+        },
+        {
+          "balise": "VRTLS20",
+          "fl": 310,
+          "cap": 111.3
+        },
+        {
+          "balise": "M3",
+          "fl": 310,
+          "cap": 111.3
+        }
+      ]
+    },
+    {
+      "callsign": "EZY8601",
+      "type_avion": "B777",
+      "heure_entree_s": 150,
+      "vitesse_kt": 485,
+      "cap_global_deg": 290.3,
+      "balise_entree": "M3",
+      "balise_sortie": "WISHK3",
+      "route": [
+        {
+          "balise": "M3",
+          "fl": 300,
+          "cap": 291.3
+        },
+        {
+          "balise": "VRTLS20",
+          "fl": 300,
+          "cap": 284.1
+        },
+        {
+          "balise": "YANKE",
+          "fl": 300,
+          "cap": 303.7
+        },
+        {
+          "balise": "WISHK3",
+          "fl": 300,
+          "cap": 303.7
+        }
+      ]
+    },
+    {
+      "callsign": "DLH9712",
+      "type_avion": "A380",
+      "heure_entree_s": 430,
+      "vitesse_kt": 484,
+      "cap_global_deg": 80.1,
+      "balise_entree": "WISHK2",
+      "balise_sortie": "M3",
+      "route": [
+        {
+          "balise": "WISHK2",
+          "fl": 290,
+          "cap": 61.0
+        },
+        {
+          "balise": "VRTLS20",
+          "fl": 290,
+          "cap": 111.3
+        },
+        {
+          "balise": "M3",
+          "fl": 290,
+          "cap": 111.3
+        }
+      ]
+    },
+    {
+      "callsign": "BAW5053",
+      "type_avion": "B777",
+      "heure_entree_s": 314,
+      "vitesse_kt": 481,
+      "cap_global_deg": 319.1,
+      "balise_entree": "M3",
+      "balise_sortie": "M2",
+      "route": [
+        {
+          "balise": "M3",
+          "fl": 380,
+          "cap": 314.2
+        },
+        {
+          "balise": "YANKE67",
+          "fl": 380,
+          "cap": 333.2
+        },
+        {
+          "balise": "M2",
+          "fl": 380,
+          "cap": 333.2
+        }
+      ]
+    },
+    {
+      "callsign": "BAW8912",
+      "type_avion": "A350",
+      "heure_entree_s": 692,
+      "vitesse_kt": 487,
+      "cap_global_deg": 346.0,
+      "balise_entree": "M3",
+      "balise_sortie": "WISHK",
+      "route": [
+        {
+          "balise": "M3",
+          "fl": 380,
+          "cap": 314.2
+        },
+        {
+          "balise": "YANKE67",
+          "fl": 370,
+          "cap": 150.5
+        },
+        {
+          "balise": "VRTLS20",
+          "fl": 370,
+          "cap": 25.7
+        },
+        {
+          "balise": "WISHK",
+          "fl": 370,
+          "cap": 25.7
+        }
+      ]
+    },
+    {
+      "callsign": "RYR359",
+      "type_avion": "A320",
+      "heure_entree_s": 720,
+      "vitesse_kt": 447,
+      "cap_global_deg": 45.2,
+      "balise_entree": "WISHK2",
+      "balise_sortie": "WISHK",
+      "route": [
+        {
+          "balise": "WISHK2",
+          "fl": 330,
+          "cap": 32.4
+        },
+        {
+          "balise": "BLGN",
+          "fl": 330,
+          "cap": 60.5
+        },
+        {
+          "balise": "WISHK",
+          "fl": 330,
+          "cap": 60.5
+        }
+      ]
+    }
+  ]
+}
