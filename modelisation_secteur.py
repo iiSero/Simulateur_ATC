@@ -6,17 +6,18 @@ from PyQt5.QtWidgets import (
 )
 from geometry import Point
 from modelisation_avions import Avions
+from pan_zoom_view import PanZoomView
 
 
-class RadarView(QGraphicsView):
-    def __init__(self, scene):
-        super().__init__(scene)
-        self.setBackgroundBrush(QBrush(QColor("#0A1117")))
-        self.scale(1, -1) 
+#class RadarView(QGraphicsView):
+#    def __init__(self, scene):
+#        super().__init__(scene)
+#        self.setBackgroundBrush(QBrush(QColor("#0A1117")))
+#        self.scale(1, -1) #
 
-    def wheelEvent(self, event):
-        facteur = 1.05 if event.angleDelta().y() > 0 else 1 / 1.05
-        self.scale(facteur, facteur)
+#    def wheelEvent(self, event):
+#        facteur = 1.05 if event.angleDelta().y() > 0 else 1 / 1.05
+#        self.scale(facteur, facteur)
 
 
 class Fenetre(QMainWindow):
@@ -27,7 +28,7 @@ class Fenetre(QMainWindow):
 
         # Scène et vue
         self.scene = QGraphicsScene()
-        self.vue = RadarView(self.scene)
+        self.vue = PanZoomView(self.scene)
         self.setCentralWidget(self.vue)
 
 
@@ -42,7 +43,7 @@ class Fenetre(QMainWindow):
         self.plans_en_attente = sorted(plans_de_vol, key=lambda p: p["heure_entree_s"])
         self.avions_actifs = []
         self.temps_s = self.plans_en_attente[0]["heure_entree_s"] if self.plans_en_attente else 0.0
-        self.dt = 5  # Pas de temps donc 1 seconde (0.2)
+        self.dt = 4  # Pas de temps donc 1 seconde (0.2)
 
         self.timer = QTimer(self)
         self.timer.timeout.connect(self.mettre_a_jour_simulation)

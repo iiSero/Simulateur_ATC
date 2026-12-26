@@ -24,6 +24,7 @@ class Avions():
         self.route = plan["route"]
         self.etape_i = 1
         self.actif = True
+        self.en_conflit = False
 
         # NOUVEAU
         self.taux_virage = taux_virage
@@ -88,6 +89,14 @@ class Avions():
         d_ant = self.rayon_virage * math.tan(delta_psi / 2.0)
         return d_ant
 
+    def vecteur_vitesse(self, duree=60.0):
+        distance_nm = (self.vitesse_kt / 3600.0) * duree
+        cap_rad = math.radians(self.cap_deg)
+        dx = distance_nm * math.sin(cap_rad)
+        dy = distance_nm * math.cos(cap_rad)
+        return dx, dy
+
+
     
     def deplacer_avion(self, dt=0):
         #vérifie si l'avion a atteint la fin de sa route
@@ -113,7 +122,7 @@ class Avions():
         if self.etape_i < len(self.route) - 1:
             balise_apres = self.balises[self.route[self.etape_i + 1]["balise"]]
             d_min = max(pas, self.distance_anticipee(traj_suiv, balise_apres))
-            print('distance min', d_min)
+            print('distance min', d_min, dist)
         else:
             # Dernière balise (sortie du secteur) : on va jusqu'à la frontière
             d_min = pas
@@ -143,6 +152,8 @@ class Avions():
         direction = Point(math.sin(cap_rad), math.cos(cap_rad))
         self.vel = self.vitesse_nm_s * direction        
         self.pos = self.pos + dt * self.vel
+        print(cap_rad, self.vel)
+
         
         # Partie VIRAGE 
         #Distance minimale avant d'arriver à la balise à laquelle l'avion doit commencer à tourner vers rejoinder la route de laprochaine baloise
@@ -154,7 +165,7 @@ class Avions():
         vecteur_distances_avion = self.pos - other.pos
         distance_avion = abs(vecteur_distances_avion) / 5.5
         difference_altitude = abs(self.fl - other.fl)
-        if (difference_altitude <= 5) and (distance_avion <= 5) :
+        if (difference_altitude <= 10) and (distance_avion <= 5) :
             print(f'Conflits entre{self.callsign, self.fl} et {other.callsign, other.fl} avec une distance de {distance_avion} nm et difference de niveau {difference_altitude}')
             self.plot.setPen(QPen(QColor("#FF0000"), 1.5))
             self.plot.setBrush(QBrush(QColor("#FF0000")))
@@ -164,14 +175,14 @@ class Avions():
 
     def rafraichir(self):
         x, y = self.pos.x, self.pos.y
-        vx, vy = self.vel.x, self.vel.y
+        vx, vy = self.vecteur_vitesse()
 
         self.plot.setPos(x, y)
-        self.vecteur_item.setLine(x, y, x + vx * 50, y + vy * 50)
+        self.vecteur_item.setLine(x, y, x + vx, y + vy)
 
         if self.etape_i < len(self.route):
             cap = self.route[self.etape_i]["cap"]
-            self.etiquette.setText(f"{self.callsign}\nFL{self.fl}\nCap {cap}°")
+            self.etiquette.setText(f"{self.callsign}\nFL{self.fl}\nCap {self.cap_deg:0.1f}°")
         else:
             self.etiquette.setText(f"{self.callsign}\nFL{self.fl}")
 
