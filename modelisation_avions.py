@@ -1,7 +1,7 @@
 from PyQt5.QtCore import Qt
-from PyQt5.QtGui import QBrush, QColor, QPen
+from PyQt5.QtGui import QBrush, QColor, QPen, QPainterPath
 from PyQt5.QtWidgets import (
-    QGraphicsEllipseItem, QGraphicsItem, QGraphicsLineItem,
+    QGraphicsEllipseItem, QGraphicsItem, QGraphicsLineItem,QGraphicsPathItem,
     QGraphicsSimpleTextItem, QWidget
 )
 from geometry import Point
@@ -10,6 +10,38 @@ import easygui
 import sys 
 from PyQt5.QtWidgets import QGraphicsView, QMainWindow
 import math
+
+class PlotAvion(QGraphicsEllipseItem):
+    """plot"""
+
+    def __init__(self, avion):
+        super().__init__(-3, -3, 7, 7)
+        self.avion = avion
+        self.trajectory_item = None
+
+    def mousePressEvent(self, event):
+        event.accept()
+
+        path = QPainterPath()
+        pt0 = self.avion.balises[self.avion.route[0]["balise"]]
+        path.moveTo(pt0.x, pt0.y)
+        for etape in self.avion.route[1:]:
+            pt = self.avion.balises[etape["balise"]]
+            path.lineTo(pt.x, pt.y)
+
+        self.trajectory_item = QGraphicsPathItem(path)
+        self.trajectory_item.setPen(QPen(Qt.blue, 0))
+        self.trajectory_item.setZValue(5)
+        self.scene().addItem(self.trajectory_item)
+
+        self.avion.fenetre.flight_selected.emit(self.avion)
+
+    def mouseReleaseEvent(self, event):
+        event.accept()
+
+        if self.trajectory_item is not None and self.scene() is not None:
+            self.scene().removeItem(self.trajectory_item)
+        self.trajectory_item = None
 
 class Avions():
 
@@ -176,6 +208,7 @@ class Avions():
     def rafraichir(self):
         x, y = self.pos.x, self.pos.y
         vx, vy = self.vecteur_vitesse()
+        print(math.sqrt(vx**2 + vy**2),"vecteur vitesse", self.callsign)
 
         self.plot.setPos(x, y)
         self.vecteur_item.setLine(x, y, x + vx, y + vy)
