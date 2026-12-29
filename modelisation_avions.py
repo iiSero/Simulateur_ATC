@@ -45,9 +45,11 @@ class PlotAvion(QGraphicsEllipseItem):
 
 class Avions():
 
-    def __init__(self, plan, balises, scene, taux_virage =3.0):
+    def __init__(self, plan, balises, scene, fenetre, taux_virage =3.0):
         self.scene = scene
         self.balises = balises
+        self.fenetre = fenetre
+        self.selectionne = False
 
         # Données du plan de vol
         self.callsign = plan["callsign"]
@@ -55,6 +57,7 @@ class Avions():
         self.vitesse_nm_s = (plan["vitesse_kt"] * 5.5) / 3600.0
         self.route = plan["route"]
         self.etape_i = 1
+        self.heure_entree_s = plan["heure_entree_s"]
         self.actif = True
         self.en_conflit = False
 
@@ -72,7 +75,7 @@ class Avions():
         #  objets graphiques mémorisés dans la scène
         couleur = QColor("#20B64D")
 
-        self.plot = QGraphicsEllipseItem(-3, -3, 7, 7)
+        self.plot = PlotAvion(self)
         self.plot.setPos(self.pos.x, self.pos.y)
         self.plot.setPen(QPen(couleur, 1.5))
         self.plot.setBrush(QBrush(couleur))
@@ -83,6 +86,7 @@ class Avions():
         self.etiquette = QGraphicsSimpleTextItem()
         self.etiquette.setPos(self.pos.x, self.pos.y)
         self.etiquette.setPen(QPen(QColor("#51EDEA"), 0.87))
+        self.etiquette.setBrush(QBrush(QColor("#51EDEA")))
         self.etiquette.setFlag(QGraphicsItem.ItemIgnoresTransformations, True)
         self.etiquette.setZValue(10)
         self.scene.addItem(self.etiquette)

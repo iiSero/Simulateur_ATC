@@ -4,7 +4,7 @@ from PyQt5.QtWidgets import (
     QGraphicsEllipseItem, QGraphicsItem, QGraphicsPolygonItem,
     QGraphicsScene, QGraphicsSimpleTextItem, QGraphicsView, QMainWindow, QWidget,QVBoxLayout,QHBoxLayout,QPushButton,QLabel,
     QLineEdit, QMainWindow, QPushButton, QShortcut, QSlider,
-    QVBoxLayout, QWidget
+    QVBoxLayout, QWidget, QCheckBox
 )
 from geometry import Point
 from modelisation_avions import Avions
@@ -20,6 +20,7 @@ from PyQt5.QtWidgets import (QGraphicsEllipseItem, QGraphicsItemGroup,
 import timestep
 from pan_zoom_view import PanZoomView
 from time_manager import TimeManager
+from flight_inspector import FlightInspector
 
 #class RadarView(QGraphicsView):
 #    def __init__(self, scene):
@@ -31,39 +32,8 @@ from time_manager import TimeManager
 #        facteur = 1.05 if event.angleDelta().y() > 0 else 1 / 1.05
 #        self.scale(facteur, facteur)
 
-
-def to_hms(t):
-    """Converts to HH:MM:SS format.
-
-    Args:
-        t:  (int)  a time in simulation time-steps
-
-    Returns:
-        A string formatted as HH:MM:SS for time-step `t`.
-    """
-    h, rem = divmod(int(t), 3600)
-    m, s = divmod(rem, 60)
-    return f"{s // 3600:02d}:{s // 60 % 60:02d}:{s % 60:02d}"
-
-
-def of_hms(str_hms):
-    """Parse an HH:MM:SS string to time-steps.
-
-    Args:
-        str_hms:  (str)  a string of the form HH:MM:SS
-
-    Returns:
-        A time in simulation time-steps corresponding to `str_hms` (int)
-
-    Raises:
-        ValueError: if string @c str_hms is ill-formed.
-    """
-    h, m, s = str_hms.split(":")
-    t = int(h) * 3600 + int(m) * 60 + int(s)
-    return t
-
-
 class Fenetre(QMainWindow):
+    flight_selected = pyqtSignal(object)
     def __init__(self, donnees_secteur, plans_de_vol):
         super().__init__()
         self.setWindowTitle("Secteur")
@@ -72,7 +42,8 @@ class Fenetre(QMainWindow):
         # Scène et vue
         self.scene = QGraphicsScene()
         self.vue = PanZoomView(self.scene)
-        self.setCentralWidget(self.vue)
+        self.real_time=False
+        
 
 
         self.dessiner_secteur(donnees_secteur["sommets"])
@@ -86,23 +57,22 @@ class Fenetre(QMainWindow):
         self.plans_initiaux = sorted(plans_de_vol, key=lambda p: p["heure_entree_s"])
         self.plans_par_callsign = {p["callsign"]: p for p in self.plans_initiaux}
         print(list(self.plans_par_callsign))
-        self.plans_en_attente = sorted(plans_de_vol, key=lambda p: p["heure_entree_s"])
+        self.plans_en_attente = list(self.plans_initiaux)
         self.avions_actifs = []
+        self.avion_selectionne = None
+
+
         self.temps_s = self.plans_en_attente[0]["heure_entree_s"] if self.plans_en_attente else 0.0
         self.t_debut = self.plans_en_attente[0]["heure_entree_s"] if self.plans_en_attente else 0.0
-        self.dt = 4  # Pas de temps donc 1 seconde (0.2)
-        self.time = self.t_debut
+        self.dt = 4  # Pas de temps donc 1 seconde (0.2) # TO REMOVE
+        self.time = self.t_debut #TO REMOVE
         self.temps_courant = self.t_debut
         self.t_max = self.t_debut
 
-        # Contrôle du temps
-        self.vitesse = 1
-        self.derniere_vitesse = 1
-        self.en_pause = False
 
         while self.plans_en_attente and self.plans_en_attente[0]["heure_entree_s"] <= self.t_debut:
             plan = self.plans_en_attente.pop(0)
-            self.avions_actifs.append(Avions(plan, self.balises, self.scene))
+            self.avions_actifs.append(Avions(plan, self.balises, self.scene, self))
 
         self.historique = {
             self.t_debut: [
@@ -124,11 +94,17 @@ class Fenetre(QMainWindow):
         #self.timer_manager.set_time(200) # 5 ticks soit 200 ms
         #self.time_manager.time_changed.connect(1)
         self.time_manager.send_initialization_signals()
+
+        self.flight_selected.connect(self.selectionner_avion)
+        #self.vue.clic_gauche.connect(self.definir_point_evitement)
+        self.inspector = FlightInspector(self)
+
     def set_time(self, t):
         self.time = max(self.t_debut, min(int(t), 24 * 3600 - 1))
 
     def increment_time(self, incr):
         self.set_time(self.time + incr)
+
     def create_toolbar(self):
         """ Create the toolbar """
         #### Toolbar (a horizontal layout to hold time controls)
@@ -195,11 +171,24 @@ class Fenetre(QMainWindow):
         value_lbl = QLabel()
         value_lbl.setFixedWidth(25)
 
+        # Ajout d'un bouton pour Soit affichage en temps réel ou /3s comme sur les écran 
+        rafraichir_lbl=QLabel('Real Time Update')
+        rafraichir_but =QCheckBox()
+
         # Add slider and labels to toolbar, in the correct order
         toolbar.addStretch()
         toolbar.addWidget(descr_lbl)
         toolbar.addWidget(speed_sld)
         toolbar.addWidget(value_lbl)
+        toolbar.addWidget(rafraichir_lbl)
+        toolbar.addWidget(rafraichir_but)
+        def toggled(rl):
+            if rl: 
+                self.real_time=True
+            else:
+                self.real_time=False
+     
+        rafraichir_but.toggled.connect(toggled)
 
         ## Interactivity
         # React to slider's value changes: modify simulation's time increment in the time manager
@@ -215,6 +204,13 @@ class Fenetre(QMainWindow):
 
         return toolbar
 
+    def selectionner_avion(self, avion):
+        if self.avion_selectionne is not None and self.avion_selectionne is not avion:
+            self.avion_selectionne.selectionne = False
+            self.avion_selectionne.rafraichir()
+        self.avion_selectionne = avion
+        avion.selectionne = True
+        avion.rafraichir()
 
     def dessiner_secteur(self, sommets):
         polygone = QPolygonF([QPointF(x, y) for x, y in sommets])
@@ -237,27 +233,6 @@ class Fenetre(QMainWindow):
             texte.setFlag(QGraphicsItem.ItemIgnoresTransformations, True)
             self.scene.addItem(texte)
 
-    def mousePressEvent(self, event):
-        """ Overrides method in QGraphicsItemGroup for interaction on the scene """
-        event.accept()
-
-        path = QPainterPath()
-                
-        path.moveTo(self.flight.route[0].x, self.flight.route[0].y)
-        for point in self.flight.route[1:]:
-            path.lineTo(point.x, point.y)
-        self.trajectory_item = QGraphicsPathItem(path)
-        self.trajectory_item.setPen(QPen(Qt.blue, 10))
-        self.scene().addItem(self.trajectory_item)
-        #### TP2.4
-        # Emit the flight_selected signal (listened by the flight inspector)
-        self.radar_view.flight_selected.emit(self.flight)
-        
-    def mouseReleaseEvent(self, event):
-        event.accept()
-        self.scene().removeItem(self.trajectory_item)
-        del self.trajectory_item
-
     def mettre_a_jour_simulation(self, temps_s):
         t = int(temps_s)
         ancien_t = self.temps_courant
@@ -274,7 +249,7 @@ class Fenetre(QMainWindow):
                         self.avions_actifs.remove(avion)
                 while self.plans_en_attente and self.plans_en_attente[0]["heure_entree_s"] <= self.t_max:
                     plan = self.plans_en_attente.pop(0)
-                    self.avions_actifs.append(Avions(plan, self.balises, self.scene))
+                    self.avions_actifs.append(Avions(plan, self.balises, self.scene, self))
                 self.historique[self.t_max] = [
                     (i.callsign, Point(i.pos.x, i.pos.y), Point(i.vel.x, i.vel.y), i.fl, i.cap_deg, i.etape_i)
                     for i in self.avions_actifs
@@ -284,7 +259,7 @@ class Fenetre(QMainWindow):
             return None
 
         # nettoyage des avions sortis du secteur
-        if t // 3 != ancien_t // 3:
+        if not self.real_time and t // 3 != ancien_t // 3:
             for avion in list(self.avions_actifs):
                 
                 for autres_avion in list(self.avions_actifs):
@@ -295,6 +270,18 @@ class Fenetre(QMainWindow):
                     self.avions_actifs.remove(avion)
                 else:
                     avion.rafraichir()
+        elif self.real_time: 
+            for avion in list(self.avions_actifs):
+                
+                for autres_avion in list(self.avions_actifs):
+                        if autres_avion!= avion:
+                            avion.conflits(autres_avion)
+
+                if not avion.actif:
+                    self.avions_actifs.remove(avion)
+                else:
+                    avion.rafraichir()
+                    print(self.historique)
 
         # mise à jour de l'horloge
         h, rem = divmod(int(self.temps_s), 3600)

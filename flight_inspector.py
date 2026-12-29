@@ -33,21 +33,13 @@ class FlightInspector(QWidget):
     def inspect(self, flight):
         """ Display information about a flight """
         # Get and format information from the flight
-        callsign = flight.call_sign
-        flight_type = flight.type.name
-        wake = flight.cat.name
-        stand = flight.stand.name
-        runway = flight.runway.name
-        qfu = flight.qfu
-        time = timestep.to_hms(flight.start_t)
-        slot = 'No slot' if flight.slot is None else timestep.to_hms(flight.slot)
 
         # Update the displayed information
-        self.label_callsign.setText(callsign)
-        self.label_movement_type.setText(flight_type)
-        self.label_wake.setText(wake)
-        self.label_stand.setText(stand)
-        self.label_runway.setText(runway)
-        self.label_qfu.setText(qfu)
-        self.label_time.setText(time)
-        self.label_slot.setText(slot)
+        self.label_callsign.setText(flight.callsign)
+        self.label_movement_type.setText(f'FL{flight.fl}')
+        self.label_wake.setText(f"{int(round(flight.cap_deg)):03d}°")
+        self.label_stand.setText(flight.route[0]["balise"])
+        self.label_runway.setText(flight.route[-1]["balise"])
+        self.label_qfu.setText(f"{flight.vitesse_kt} kt")
+        self.label_time.setText(timestep.to_hms(flight.heure_entree_s))
+        self.label_slot.setText("Dévié" if flight.fl is not None else "Direct")
